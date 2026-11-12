@@ -1,50 +1,62 @@
-import { useParams, Link } from 'react-router-dom'
-import MenuList from '../components/MenuList.jsx'
-import { Loading, ErrorMessage } from '../components/Status.jsx'
+import { useEffect } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { useVendors } from '../hooks/useVendors.js'
-import { useLocalStorage } from '../hooks/useLocalStorage.js'
+import { useCart } from '../hooks/useCart.js'
+import { useAuth } from '../hooks/useAuth.js'
+import MenuItemCard from '../components/MenuItemCard.jsx'
+import { Loading, ErrorMessage } from '../components/Status.jsx'
 
-function VendorPage() {
+export default function VendorPage() {
   const { id } = useParams()
-  const { vendors, loading, error, reload } = useVendors()
-  const [recentlyViewed, setRecentlyViewed] = useLocalStorage('campuseats-recent', [])
-
-  if (loading) return <Loading />
-  if (error) return <ErrorMessage message={error} onRetry={reload} />
+  const { vendors, loading, error } = useVendors()
+  const { addToCart } = useCart()
+  const { user } = useAuth()
 
   const vendor = vendors.find((v) => v.id === id)
 
+  // Personal Feature 9: Track recently viewed vendors per signed-in user
+  useEffect(() => {
+    if (!user || !vendor) return
+    const key = `ce-recent-${user.uid}`
+    const saved = JSON.parse(localStorage.getItem(key) || '[]')
+    const filtered = saved.filter((item) => item.id !== vendor.id)
+    const updated = [
+      { id: vendor.id, name: vendor.name, location: vendor.location },
+      ...filtered,
+    ].slice(0, 5)
+    localStorage.setItem(key, JSON.stringify(updated))
+  }, [user, vendor])
+
+  if (loading) return <Loading />
+  if (error) return <ErrorMessage message={error} />
+
   if (!vendor) {
     return (
-      <div className="card">
-        <h2>Vendor Not Found</h2>
-        <p className="muted">The requested vendor does not exist.</p>
-        <Link to="/" className="btn" style={{ display: 'inline-block', width: 'auto', marginTop: '1rem', textDecoration: 'none' }}>
-          Back to Vendors
-        </Link>
-      </div>
+      <section className="page">
+        <h2>Vendor not found</h2>
+        <p className="muted">We could not find a shop with ID "{id}".</p>
+        <Link to="/" className="btn">Back to Vendors</Link>
+      </section>
     )
   }
 
-  function handleViewItem(item) {
-    setRecentlyViewed((prev) => {
-      const filtered = prev.filter((i) => i.id !== item.id)
-      return [{ ...item, vendorId: vendor.id }, ...filtered].slice(0, 5)
-    })
-  }
-
   return (
-    <section>
-      <div style={{ marginBottom: '1.5rem' }}>
-        <Link to="/" style={{ textDecoration: 'none', color: 'var(--muted)', fontSize: '0.9rem' }}>
-          &larr; All Vendors
-        </Link>
-        <h2 className="section-title" style={{ display: 'block' }}>{vendor.name}</h2>
-        <p className="muted">{vendor.location} &middot; Open: {vendor.openHours}</p>
+    <section className="page">
+      <Link to="/" className="back-link">← All Vendors</Link>
+      <h2>{vendor.name}</h2>
+      <p className="muted">
+        {vendor.location} · Open: {vendor.openHours}
+      </p>
+
+      <div className="grid">
+        {vendor.menu.map((item) => (
+          <MenuItemCard
+            key={item.id}
+            item={item}
+            onAdd={() => addToCart(item, vendor)}
+          />
+        ))}
       </div>
-      <MenuList items={vendor.menu} vendorId={vendor.id} onView={handleViewItem} />
     </section>
   )
 }
-
-export default VendorPage

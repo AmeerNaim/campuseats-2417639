@@ -6,7 +6,7 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 ## Week 1
 - Tool(s):None
 - What I asked for:
-- What I kept, changed or rejected, and why:
+- What I kept, changed or rejected, and why:Built the initial static layout and components independently based on the lab manual.
 - One thing the AI got wrong and how I fixed it:
 
 ## Week 2
@@ -26,3 +26,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Extracting custom hooks (useLocalStorage, useVendors, useCart), configuring React Router v8 nested routes with Layout and Outlet, and implementing persistent Recently Viewed item links for matric ending in 9.
 - What I kept, changed or rejected, and why: Adopted the CartProvider wrapper with localStorage persistence and programmatic navigation using useNavigate() to /orders.
 - One thing the AI got wrong and how I fixed it: None.
+
+## Week 5
+- Tool(s): Gemini
+- What I asked for: Step-by-step guidance on setting up Firebase Authentication (AuthContext, useAuth, AuthProvider), protected routes for Cart and Orders, and updating Feature 9 (Recently Viewed) to save per user UID.
+- What I kept, changed or rejected, and why: Kept the AuthProvider pattern with onAuthStateChanged cleanup, friendly error message mapping in authErrors.js, and dynamic localStorage keys (`ce-recent-${user.uid}`) cleared on logout.
+- One thing the AI got wrong and how I fixed it: Initially missed creating `src/authErrors.js` in the root `src` folder which caused a Vite import error; created the file in `src/` and added standard `background-clip` CSS property to clear VS Code linter warnings.
