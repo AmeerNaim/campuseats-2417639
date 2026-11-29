@@ -1,81 +1,66 @@
 import { useState } from 'react'
 
-const MAHALLAHS = ['Ali', 'Aminah', 'Faruq', 'Asiah', 'Bilal', 'Hafsa', 'Uthman', 'Zubair']
+export default function CheckoutForm({ defaultName = '', onPlaceOrder }) {
+  const [name, setName] = useState(defaultName)
+  const [mahallah, setMahallah] = useState('Mahallah Uthman')
+  const [pickupTime, setPickupTime] = useState('12:30')
+  const [submitting, setSubmitting] = useState(false)
 
-function validate(values) {
-  const errors = {}
-  if (values.name.trim().length < 3) {
-    errors.name = 'Enter your name (at least 3 characters).'
-  }
-  if (!values.mahallah) {
-    errors.mahallah = 'Choose your mahallah.'
-  }
-  if (!values.pickupTime) {
-    errors.pickupTime = 'Choose a pickup time.'
-  } else if (values.pickupTime < '07:00' || values.pickupTime > '22:00') {
-    errors.pickupTime = 'Pickup time must be between 07:00 and 22:00.'
-  }
-  return errors
-}
-
-function CheckoutForm({ onPlaceOrder }) {
-  const [values, setValues] = useState({ name: '', mahallah: '', pickupTime: '' })
-  const [errors, setErrors] = useState({})
-
-  function handleChange(event) {
-    const { name, value } = event.target
-    setValues((prev) => ({ ...prev, [name]: value }))
-  }
-
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    const found = validate(values)
-    setErrors(found)
-    if (Object.keys(found).length === 0) {
-      onPlaceOrder(values)
+    if (!name.trim()) return
+    setSubmitting(true)
+    try {
+      await onPlaceOrder({
+        name: name.trim(),
+        mahallah,
+        pickupTime,
+      })
+    } finally {
+      setSubmitting(false)
     }
   }
 
   return (
-    <form className="card form" onSubmit={handleSubmit} noValidate>
-      <h3>Checkout</h3>
-      
-      <label htmlFor="name">Name</label>
-      <input
-        id="name"
-        name="name"
-        value={values.name}
-        onChange={handleChange}
-      />
-      {errors.name && <p className="field-error">{errors.name}</p>}
+    <form className="card form" onSubmit={handleSubmit} style={{ marginTop: '1.5rem' }}>
+      <h3>Checkout Details</h3>
 
-      <label htmlFor="mahallah">Mahallah</label>
+      <label htmlFor="student-name">Student Name</label>
+      <input
+        id="student-name"
+        type="text"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        required
+      />
+
+      <label htmlFor="mahallah">Mahallah / Delivery Point</label>
       <select
         id="mahallah"
-        name="mahallah"
-        value={values.mahallah}
-        onChange={handleChange}
+        value={mahallah}
+        onChange={(e) => setMahallah(e.target.value)}
       >
-        <option value="">Select...</option>
-        {MAHALLAHS.map((m) => (
-          <option key={m} value={m}>{m}</option>
-        ))}
+        <option value="Mahallah Uthman">Mahallah Uthman</option>
+        <option value="Mahallah Ali">Mahallah Ali</option>
+        <option value="Mahallah Faruq">Mahallah Faruq</option>
+        <option value="Mahallah Siddiq">Mahallah Siddiq</option>
+        <option value="Mahallah Aminah">Mahallah Aminah</option>
+        <option value="Mahallah Asiah">Mahallah Asiah</option>
+        <option value="KICT Courtyard">KICT Courtyard</option>
       </select>
-      {errors.mahallah && <p className="field-error">{errors.mahallah}</p>}
 
-      <label htmlFor="pickupTime">Pickup time</label>
+      <label htmlFor="pickup-time">Pickup Time</label>
       <input
+        id="pickup-time"
         type="time"
-        id="pickupTime"
-        name="pickupTime"
-        value={values.pickupTime}
-        onChange={handleChange}
+        value={pickupTime}
+        onChange={(e) => setPickupTime(e.target.value)}
+        required
       />
-      {errors.pickupTime && <p className="field-error">{errors.pickupTime}</p>}
 
-      <button type="submit" className="btn">Place order</button>
+      <button type="submit" className="btn" disabled={submitting}>
+        {submitting ? 'Placing order...' : 'Place order'}
+      </button>
     </form>
   )
 }
-
-export default CheckoutForm

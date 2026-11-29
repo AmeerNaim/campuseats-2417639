@@ -1,27 +1,38 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useVendors } from '../hooks/useVendors.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { subscribeToRecent } from '../services/recent.js'
 import VendorCard from '../components/VendorCard.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 export default function HomePage() {
-  const { vendors, loading, error } = useVendors()
+  const { vendors, loading, error, reload } = useVendors()
   const { user } = useAuth()
+  const [recentVendors, setRecentVendors] = useState([])
+
+  useEffect(() => {
+    if (!user) return
+    const unsubscribe = subscribeToRecent(
+      user.uid,
+      (items) => setRecentVendors(items),
+      (err) => console.error('Recent listener error:', err),
+    )
+    return unsubscribe
+  }, [user])
 
   if (loading) return <Loading />
-  if (error) return <ErrorMessage message={error} />
+  if (error) return <ErrorMessage message={error} onRetry={reload} />
 
-  const recentVendors = user
-    ? JSON.parse(localStorage.getItem(`ce-recent-${user.uid}`) || '[]')
-    : []
+  const displayedRecent = user ? recentVendors : []
 
   return (
     <section className="page">
-      {user && recentVendors.length > 0 && (
+      {displayedRecent.length > 0 && (
         <div className="recent-section" style={{ marginBottom: '2rem' }}>
-          <h3>Recently Viewed</h3>
+          <h2 className="section-title">Recently Viewed</h2>
           <div className="grid">
-            {recentVendors.map((recent) => (
+            {displayedRecent.map((recent) => (
               <Link
                 key={recent.id}
                 to={`/vendor/${recent.id}`}
@@ -29,14 +40,16 @@ export default function HomePage() {
                 style={{ textDecoration: 'none', color: 'inherit' }}
               >
                 <strong>{recent.name}</strong>
-                <p className="muted">{recent.location}</p>
+                <p className="muted" style={{ marginBottom: 0, marginTop: '0.25rem' }}>
+                  {recent.location}
+                </p>
               </Link>
             ))}
           </div>
         </div>
       )}
 
-      <h2>Today&apos;s Vendors</h2>
+      <h2 className="section-title">Today&apos;s Vendors</h2>
       <div className="grid">
         {vendors.map((vendor) => (
           <VendorCard key={vendor.id} vendor={vendor} />

@@ -1,46 +1,57 @@
 import { Link } from 'react-router-dom'
-import { useCart } from '../hooks/useCart.js'
+import { useMyOrders } from '../hooks/useMyOrders.js'
+import OrderStatus from '../components/OrderStatus.jsx'
+import OrderActions from '../components/OrderActions.jsx'
+import { Loading, ErrorMessage } from '../components/Status.jsx'
 
-function OrdersPage() {
-  const { orders } = useCart()
+export default function OrdersPage() {
+  const { orders, loading, error } = useMyOrders()
+
+  if (loading) return <Loading />
+  if (error) return <ErrorMessage message={error} />
 
   if (orders.length === 0) {
     return (
-      <div className="card" style={{ textAlign: 'center', padding: '2.5rem 1rem' }}>
-        <h2>No Orders Yet</h2>
-        <p className="muted">You haven't placed any orders yet.</p>
-        <Link to="/" className="btn" style={{ display: 'inline-block', width: 'auto', marginTop: '1rem', textDecoration: 'none' }}>
-          Start Ordering
+      <section className="page">
+        <h2 className="section-title">My orders</h2>
+        <p className="muted">You have not placed any orders yet.</p>
+        <Link to="/" className="btn" style={{ maxWidth: '220px' }}>
+          Browse Vendors
         </Link>
-      </div>
+      </section>
     )
   }
 
   return (
-    <section>
-      <h2 className="section-title">My Orders</h2>
-      <div style={{ display: 'grid', gap: '1.25rem' }}>
-        {orders.map((ord) => (
-          <div key={ord.id} className="card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3>Order #{ord.id}</h3>
-              <span className="status open">Confirmed</span>
-            </div>
-            <p className="muted">Customer: {ord.name} &middot; Mahallah: {ord.mahallah}</p>
-            <p className="muted">Pickup Time: <strong>{ord.pickupTime}</strong></p>
-            <ul style={{ paddingLeft: '1.2rem', margin: '0.5rem 0' }}>
-              {ord.items.map((line) => (
-                <li key={line.item.id}>
-                  {line.qty}x {line.item.name} &mdash; RM {(line.item.price * line.qty).toFixed(2)}
-                </li>
-              ))}
-            </ul>
-            <p className="price" style={{ margin: '0.5rem 0 0' }}>Total: RM {ord.total.toFixed(2)}</p>
-          </div>
+    <section className="page">
+      <h2 className="section-title">My orders</h2>
+      <p className="muted">Status updates appear here live.</p>
+
+      <ul className="order-list">
+        {orders.map((order) => (
+          <li key={order.id} className="card" style={{ marginBottom: '1rem' }}>
+            <p className="cart-name">
+              <strong>
+                {order.vendorName} · pickup {order.pickupTime}
+              </strong>
+            </p>
+            <p className="muted" style={{ marginBottom: '0.25rem' }}>
+              {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
+            </p>
+            <p className="muted" style={{ marginBottom: '0.5rem' }}>
+              Placed{' '}
+              {order.createdAt
+                ? order.createdAt.toDate().toLocaleString('en-MY')
+                : 'just now'}
+            </p>
+            <p className="price" style={{ fontWeight: 700, marginBottom: '0.75rem' }}>
+              RM {order.total.toFixed(2)}
+            </p>
+            <OrderStatus status={order.status} />
+            {order.status === 'Received' && <OrderActions order={order} />}
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )
 }
-
-export default OrdersPage

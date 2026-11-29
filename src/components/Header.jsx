@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useCart } from '../hooks/useCart.js'
+import { clearRecentVendors } from '../services/recent.js'
 
 export default function Header() {
   const { user, logout } = useAuth()
@@ -9,6 +10,7 @@ export default function Header() {
 
   async function handleLogout() {
     if (user) {
+      await clearRecentVendors(user.uid).catch(() => {})
       localStorage.removeItem(`ce-recent-${user.uid}`)
     }
     await logout()

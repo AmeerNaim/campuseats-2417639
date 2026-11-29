@@ -1,3 +1,7 @@
+:root {
+  --green: #0f766e;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -101,7 +105,8 @@ main {
   padding: 0 1.5rem;
 }
 
-.page h2 {
+.page h2,
+.section-title {
   font-size: 1.5rem;
   font-weight: 800;
   margin-bottom: 1.25rem;
@@ -147,6 +152,79 @@ main {
 .card:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.order-list {
+  list-style: none;
+  padding: 0;
+}
+
+/* Order Status Tracker & Actions */
+.status-steps {
+  display: flex;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.status-steps li {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #eef0f3;
+  color: #4b5563;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-steps li.done {
+  background: var(--green);
+  color: #ffffff;
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f3f4f6;
+}
+
+.order-actions label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.order-actions input {
+  width: auto;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.btn-small {
+  width: auto;
+  margin-top: 0;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+button.link.danger {
+  background: none;
+  border: none;
+  color: #dc2626;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+}
+
+button.link.danger:hover {
+  text-decoration: underline;
 }
 
 /* Buttons & Forms */

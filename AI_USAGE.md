@@ -32,3 +32,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Step-by-step guidance on setting up Firebase Authentication (AuthContext, useAuth, AuthProvider), protected routes for Cart and Orders, and updating Feature 9 (Recently Viewed) to save per user UID.
 - What I kept, changed or rejected, and why: Kept the AuthProvider pattern with onAuthStateChanged cleanup, friendly error message mapping in authErrors.js, and dynamic localStorage keys (`ce-recent-${user.uid}`) cleared on logout.
 - One thing the AI got wrong and how I fixed it: Initially missed creating `src/authErrors.js` in the root `src` folder which caused a Vite import error; created the file in `src/` and added standard `background-clip` CSS property to clear VS Code linter warnings.
+
+## Week 6
+- Tool(s): Gemini
+- What I asked for: Full implementation of Cloud Firestore CRUD operations, services layer (`vendors.js`, `orders.js`, `recent.js`), real-time `onSnapshot` hooks, and M2 preparation documentation.
+- What I kept, changed or rejected, and why: Kept the clean separation of Firestore logic inside `src/services/`, batch order creation per vendor, live `OrderStatus` tracker, `OrderActions` update/delete controls, and cloud-synced `recent/{uid}` for Feature 9.
+- One thing the AI got wrong and how I fixed it: Resolved filename mismatches (`orders.js` and `OrderActions.jsx`), fixed `seedDemoData` document ID mapping when seeding `vendors.json`, and moved state resets out of `useEffect` in `HomePage.jsx` to satisfy React 19 ESLint rules.
