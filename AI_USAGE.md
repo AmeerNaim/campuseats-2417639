@@ -38,3 +38,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Full implementation of Cloud Firestore CRUD operations, services layer (`vendors.js`, `orders.js`, `recent.js`), real-time `onSnapshot` hooks, and M2 preparation documentation.
 - What I kept, changed or rejected, and why: Kept the clean separation of Firestore logic inside `src/services/`, batch order creation per vendor, live `OrderStatus` tracker, `OrderActions` update/delete controls, and cloud-synced `recent/{uid}` for Feature 9.
 - One thing the AI got wrong and how I fixed it: Resolved filename mismatches (`orders.js` and `OrderActions.jsx`), fixed `seedDemoData` document ID mapping when seeding `vendors.json`, and moved state resets out of `useEffect` in `HomePage.jsx` to satisfy React 19 ESLint rules.
+
+## Week 7
+-Tool Used: Google Gemini
+
+-Purpose: Debugging Firestore Security Rules (firestore.rules) for role-based access control (student, vendor, admin), fixing argument mismatches in placeOrders() (orders.js) and VendorPage.jsx, resolving status pill rendering in OrderStatus.jsx (Completed vs. Cancelled), and configuring Firebase Hosting deployment (firebase init hosting and firebase deploy).
+
+-Verification: All generated rules and React updates were manually reviewed and tested across student, vendor (Warung Selera Timur), and admin accounts both locally and on the deployed Firebase Hosting URL ([https://campuseats-2417639.web.app](https://campuseats-2417639.web.app)).

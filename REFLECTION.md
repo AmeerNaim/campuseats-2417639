@@ -49,3 +49,7 @@ Making `orders` a top-level collection allows both a student (querying `where('s
 ### 3. Personal Feature (Recently Viewed)
 My personal feature (Digit 9: Recently Viewed) stores data at the Firestore path `recent/{uid}` with an `items` array containing objects with `id`, `name`, and `location`. It is read live inside `src/services/recent.js` using:
 `onSnapshot(doc(db, 'recent', uid), (snap) => { ... })`
+
+## Week 7
+
+Building and deploying CampusEats demonstrated that frontend route guards alone do not secure a cloud application; server-side Firestore Security Rules must explicitly validate user roles (request.auth.uid), document ownership (ownerUid), and allowed field updates (diff().affectedKeys()) to prevent unauthorized reads or writes. Testing end-to-end workflows across distinct user roles uncovered integration mismatches—such as missing vendorId metadata on cart items, Firestore composite index dependencies, and inconsistent status labels (Collected vs. Completed)—that only surface during multi-role testing. Finally, deploying the Vite production build (dist) with SPA rewrites to /index.html and verifying authorised domains reinforced the importance of aligning local build configurations with live Firebase Hosting and Authentication settings.
