@@ -40,6 +40,11 @@ body {
   letter-spacing: -0.5px;
 }
 
+.header h1 a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
 .header nav {
   display: flex;
   align-items: center;
@@ -149,14 +154,39 @@ main {
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
+.grid .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.grid .card .status-open,
+.grid .card .status-closed {
+  margin-top: auto;
+}
+
+.grid .card .btn {
+  margin-top: 0;
+}
+
 .card:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
 .order-list {
   list-style: none;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 /* Order Status Tracker & Actions */
@@ -338,15 +368,62 @@ button.link.danger:hover {
 }
 
 /* Status Pill */
-.status-open {
+.status-open,
+.status-closed {
   display: inline-block;
-  background: #dcfce7;
-  color: #15803d;
   font-weight: 700;
   font-size: 0.8rem;
   padding: 0.25rem 0.75rem;
   border-radius: 999px;
-  margin-top: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.status-open {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-closed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Dashboard & Inline Forms */
+.dashboard-section {
+  margin-top: 2rem;
+}
+
+.dashboard-section h3 {
+  margin-bottom: 0.75rem;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.inline-form input {
+  flex: 1 1 180px;
+  margin-bottom: 0;
+}
+
+.inline-form .btn {
+  width: auto;
+  margin-top: 0;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.row-actions .btn {
+  width: auto;
+  margin-top: 0;
 }
 
 /* Footer */

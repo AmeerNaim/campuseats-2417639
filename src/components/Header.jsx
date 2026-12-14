@@ -1,36 +1,37 @@
-import { NavLink, useNavigate } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth.js'
+import { Link, NavLink } from 'react-router-dom'
 import { useCart } from '../hooks/useCart.js'
-import { clearRecentVendors } from '../services/recent.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 export default function Header() {
-  const { user, logout } = useAuth()
-  const { cartCount } = useCart()
-  const navigate = useNavigate()
+  const { totalCount } = useCart()
+  const { user, profile, role, logout } = useAuth()
 
-  async function handleLogout() {
-    if (user) {
-      await clearRecentVendors(user.uid).catch(() => {})
-      localStorage.removeItem(`ce-recent-${user.uid}`)
-    }
-    await logout()
-    navigate('/')
-  }
+  const displayName = profile?.name || user?.displayName || user?.email
 
   return (
     <header className="header">
-      <h1>CampusEats</h1>
+      <h1>
+        <Link to="/">CampusEats</Link>
+      </h1>
       <nav>
-        <NavLink to="/">Vendors</NavLink>
+        <NavLink to="/" end>
+          Vendors
+        </NavLink>
+        {role === 'vendor' && <NavLink to="/dashboard">Dashboard</NavLink>}
+        {role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
+        {role === 'student' && (
+          <NavLink to="/become-vendor">Sell food</NavLink>
+        )}
         <NavLink to="/orders">My Orders</NavLink>
         <NavLink to="/cart">
-          Cart <span className="badge">{cartCount}</span>
+          Cart <span className="badge">{totalCount}</span>
         </NavLink>
-
         {user ? (
           <>
-            <span className="user-name">Hi, {user.displayName || user.email}</span>
-            <button type="button" className="link" onClick={handleLogout}>
+            <span className="user-name">
+              Hi, {displayName} {role && `(${role})`}
+            </span>
+            <button type="button" className="link" onClick={logout}>
               Log out
             </button>
           </>

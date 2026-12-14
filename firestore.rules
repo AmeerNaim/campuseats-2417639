@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function hasRole(role) {
+      return isSignedIn() && userDoc().exists() && userDoc().data.role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isVendorOwner(vendorId) {
+      let vendor = get(/databases/$(database)/documents/vendors/$(vendorId));
+      return isSignedIn() && vendor.exists() && vendor.data.ownerUid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'student';
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && request.auth.uid == uid
+            && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    match /vendors/{vendorId} {
+      allow read: if resource.data.approved == true
+        || isAdmin()
+        || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.approved == false;
+
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && resource.data.ownerUid == request.auth.uid
+            && request.resource.data.approved == resource.data.approved
+            && request.resource.data.ownerUid == resource.data.ownerUid);
+
+      allow delete: if isAdmin();
+
+      match /menu/{itemId} {
+        allow read: if get(/databases/$(database)/documents/vendors/$(vendorId)).data.approved == true
+          || isAdmin()
+          || isVendorOwner(vendorId);
+        allow create, update, delete: if isAdmin() || isVendorOwner(vendorId);
+      }
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.studentUid == request.auth.uid)
+        || (isSignedIn() && isVendorOwner(resource.data.vendorId));
+
+      allow create: if isSignedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && (request.resource.data.status == 'Received' || request.resource.data.status == 'Pending');
+
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && isVendorOwner(resource.data.vendorId)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+        || (isSignedIn()
+            && resource.data.studentUid == request.auth.uid
+            && resource.data.status == 'Received'
+            && (
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime'])
+              || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                  && request.resource.data.status == 'Cancelled')
+            ));
+
+      allow delete: if isAdmin();
+    }
+
+    match /recent/{docId} {
+      allow read, write: if isSignedIn();
+    }
+  }
+}

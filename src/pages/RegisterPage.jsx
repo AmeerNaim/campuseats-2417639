@@ -1,61 +1,77 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
-import { authErrorMessage } from '../authErrors.js'
 
-function RegisterPage() {
+export default function RegisterPage() {
   const { register } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
-  const goTo = location.state?.from ?? '/'
-
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [values, setValues] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    if (name.trim().length < 3) {
-      setError('Enter your name (at least 3 characters).')
-      return
-    }
+  const handleChange = (e) =>
+    setValues((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+
+  async function handleSubmit(e) {
+    e.preventDefault()
     setError('')
     setBusy(true)
     try {
-      await register(name.trim(), email, password)
-      navigate(goTo, { replace: true })
+      await register(values.email.trim(), values.password, values.name.trim())
+      navigate('/')
     } catch (err) {
-      setError(authErrorMessage(err))
+      setError(
+        err.code === 'auth/email-already-in-use'
+          ? 'An account with this email already exists.'
+          : err.code === 'auth/weak-password'
+            ? 'Password must be at least 6 characters.'
+            : err.message,
+      )
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <section className="auth-page">
-      <form className="card form" onSubmit={handleSubmit}>
-        <h2>Create an account</h2>
-
-        <label htmlFor="name">Name</label>
-        <input id="name" type="text" value={name} onChange={(e) => setName(e.target.value)} required />
-
-        <label htmlFor="email">Email</label>
-        <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-
-        <label htmlFor="password">Password</label>
-        <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-
-        {error && <p className="field-error" role="alert">{error}</p>}
-
-        <button type="submit" className="btn" disabled={busy}>
-          {busy ? 'Creating...' : 'Register'}
-        </button>
-        <p className="muted">Already registered? <Link to="/login" state={location.state}>Log in</Link></p>
-      </form>
-    </section>
+    <form className="card form" onSubmit={handleSubmit}>
+      <h2>Create an account</h2>
+      <label htmlFor="name">Name</label>
+      <input
+        id="name"
+        name="name"
+        value={values.name}
+        onChange={handleChange}
+        required
+      />
+      <label htmlFor="email">Email</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        value={values.email}
+        onChange={handleChange}
+        required
+      />
+      <label htmlFor="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        value={values.password}
+        onChange={handleChange}
+        required
+      />
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="btn" disabled={busy}>
+        {busy ? 'Creating...' : 'Register'}
+      </button>
+      <p className="muted">
+        Already registered? <Link to="/login">Log in</Link>
+      </p>
+    </form>
   )
 }
-
-export default RegisterPage
