@@ -1,7 +1,9 @@
+import { memo } from 'react'
 import { useCart } from '../hooks/useCart.js'
 
-function MenuItemCard({ item, vendorId, onView }) {
-  const { addToCart } = useCart()
+function MenuItemCard({ item, vendorId, onView, onAdd }) {
+  const cartCtx = useCart()
+  const handleAdd = onAdd || cartCtx?.addToCart
 
   return (
     <article
@@ -19,7 +21,7 @@ function MenuItemCard({ item, vendorId, onView }) {
         disabled={!item.available}
         onClick={(e) => {
           e.stopPropagation()
-          addToCart(item, vendorId)
+          if (handleAdd) handleAdd(item, vendorId)
         }}
       >
         {item.available ? 'Add to cart' : 'Sold out'}
@@ -28,4 +30,4 @@ function MenuItemCard({ item, vendorId, onView }) {
   )
 }
 
-export default MenuItemCard
+export default memo(MenuItemCard)

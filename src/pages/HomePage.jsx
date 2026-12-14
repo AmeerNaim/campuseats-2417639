@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useVendors } from '../hooks/useVendors.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { subscribeToRecent } from '../services/recent.js'
+import { updateRecentList } from '../features.js'
 import VendorCard from '../components/VendorCard.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 
@@ -21,10 +22,15 @@ export default function HomePage() {
     return unsubscribe
   }, [user])
 
+  const displayedRecent = useMemo(() => {
+    if (!user) return []
+    return [...recentVendors]
+      .reverse()
+      .reduce((acc, item) => updateRecentList(acc, item, 5), [])
+  }, [user, recentVendors])
+
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={reload} />
-
-  const displayedRecent = user ? recentVendors : []
 
   return (
     <section className="page">

@@ -1,14 +1,19 @@
 import { useState } from 'react'
+import { validateCheckout } from '../validation.js'
 
 export default function CheckoutForm({ defaultName = '', onPlaceOrder }) {
   const [name, setName] = useState(defaultName)
   const [mahallah, setMahallah] = useState('Mahallah Uthman')
   const [pickupTime, setPickupTime] = useState('12:30')
+  const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (!name.trim()) return
+    const nextErrors = validateCheckout({ name, mahallah, pickupTime })
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+
     setSubmitting(true)
     try {
       await onPlaceOrder({
@@ -33,6 +38,7 @@ export default function CheckoutForm({ defaultName = '', onPlaceOrder }) {
         onChange={(e) => setName(e.target.value)}
         required
       />
+      {errors.name && <p className="error">{errors.name}</p>}
 
       <label htmlFor="mahallah">Mahallah / Delivery Point</label>
       <select
@@ -48,6 +54,7 @@ export default function CheckoutForm({ defaultName = '', onPlaceOrder }) {
         <option value="Mahallah Asiah">Mahallah Asiah</option>
         <option value="KICT Courtyard">KICT Courtyard</option>
       </select>
+      {errors.mahallah && <p className="error">{errors.mahallah}</p>}
 
       <label htmlFor="pickup-time">Pickup Time</label>
       <input
@@ -57,6 +64,7 @@ export default function CheckoutForm({ defaultName = '', onPlaceOrder }) {
         onChange={(e) => setPickupTime(e.target.value)}
         required
       />
+      {errors.pickupTime && <p className="error">{errors.pickupTime}</p>}
 
       <button type="submit" className="btn" disabled={submitting}>
         {submitting ? 'Placing order...' : 'Place order'}
